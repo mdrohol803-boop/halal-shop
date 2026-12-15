@@ -44,8 +44,16 @@ aside.open{transform:none}
 #admin h3{margin:18px 0 6px}
 form{display:grid;gap:10px;margin-top:10px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.order{border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0}
-.order.done{opacity:.55}
+.order{border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0}
+.order.done{opacity:.65}
+.order-items{display:grid;gap:9px;margin:12px 0}
+.order-item{display:flex;align-items:center;gap:12px;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:9px}
+.order-item img,.order-item .order-emoji{width:64px;height:64px;flex:0 0 64px;object-fit:cover;border-radius:7px;background:var(--card)}
+.order-item .order-emoji{display:flex;align-items:center;justify-content:center;font-size:32px}
+.order-item-info{min-width:0;flex:1}
+.order-item-info strong{display:block;overflow-wrap:anywhere}
+.order-item-info small{color:var(--muted)}
+.order-item-price{font-weight:700;white-space:nowrap}
 dialog{border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);max-width:460px;width:92%}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 .rev{border-bottom:1px solid var(--line);padding:8px 0}
@@ -420,8 +428,15 @@ function renderCart(){
 }
 function renderOrders(){
   $("orders").innerHTML=orders.length?orders.slice().reverse().map(o=>`<div class="order ${o.done?"done":""}">
-    <strong>${esc(o.name)}</strong> · ${esc(o.phone)} · ${esc(o.date)}<br>${esc(o.addr)}<br>
-    ${o.items.map(i=>`${esc(i.name)} × ${i.q}`).join(", ")}<br><strong>${yen(o.total)}</strong>${o.note?"<br>Note: "+esc(o.note):""}<br>
+    <strong>${esc(o.name)}</strong> · ${esc(o.phone)} · ${esc(o.date)}<br>${esc(o.addr)}
+    <div class="order-items">${o.items.map(i=>{
+      const savedProduct=products.find(p=>p.name===i.name);
+      const image=i.img||savedProduct?.img||"";
+      const emoji=i.emoji||savedProduct?.emoji||"🛒";
+      const imageHtml=image?`<img src="${esc(image)}" alt="${esc(i.name)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'order-emoji',textContent:'${esc(emoji)}'}))">`:`<span class="order-emoji">${esc(emoji)}</span>`;
+      return `<div class="order-item">${imageHtml}<div class="order-item-info"><strong>${esc(i.name)}</strong><small>${yen(i.price)} × ${i.q}</small></div><span class="order-item-price">${yen(i.price*i.q)}</span></div>`;
+    }).join("")}</div>
+    <strong>Total: ${yen(o.total)}</strong>${o.note?"<br>Note: "+esc(o.note):""}<br><br>
     <button class="btn alt" data-od="${o.id}">${o.done?"Mark as new":"Mark as done"}</button> <button class="btn del" data-ox="${o.id}">Delete</button></div>`).join(""):'<p class="empty">No orders yet.</p>';
 }
 function showReviews(id){
@@ -503,7 +518,7 @@ $("checkout").onclick=()=>Object.keys(cart).length?$("odlg").showModal():alert("
 $("oClose").onclick=()=>$("odlg").close();
 $("oForm").onsubmit=e=>{
   e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
-  const items=Object.keys(cart).map(id=>{const p=products.find(p=>p.id==id);return p&&{name:p.name,q:cart[id],price:p.price}}).filter(Boolean);
+  const items=Object.keys(cart).map(id=>{const p=products.find(p=>p.id==id);return p&&{name:p.name,q:cart[id],price:p.price,img:p.img||"",emoji:p.emoji||"🛒"}}).filter(Boolean);
   const total=items.reduce((s,i)=>s+i.price*i.q,0);
   orders.push({id:Date.now(),date:new Date().toLocaleString("ja-JP"),...f,items,total,done:false});saveAll();
   if(CONFIG.WHATSAPP&&confirm("Order saved. Also send it on WhatsApp?")){
