@@ -224,7 +224,7 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
   <div id="categoryMenu" class="category-menu" hidden>
   </div>
 </div>
-  </style>
+  <div class="chips" id="chips"></div>
   <div class="grid" id="grid"></div>
 
   <section id="admin" class="adm">
@@ -380,25 +380,21 @@ function chips(){
   const cats=["All",...new Set(products.map(p=>p.cat))];
   $("chips").innerHTML=cats.map(c=>`<button class="chip ${c===cat?"on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
 }
-function grid()// All Categories Dropdown
 
 function renderCategoryMenu() {
   const menu = $("categoryMenu");
-
-  const categories = [
-    "All",
-    ...new Set(products.map(p => p.cat).filter(Boolean))
-  ];
+  const categories = ["All", ...new Set(products.map(p => p.cat).filter(Boolean))];
 
   menu.innerHTML = categories.map(c => `
-    <button
-      type="button"
+    <button type="button"
       class="category-item ${cat === c ? "active" : ""}"
       data-category="${esc(c)}">
       ${c === "All" ? "All Products" : esc(c)}
     </button>
   `).join("");
-}{
+}
+
+function grid(){
   const q=$("q").value.trim().toLowerCase(),s=$("sort").value;
   let list=products.filter(p=>(cat==="All"||p.cat===cat)&&(p.name+(p.jp||"")).toLowerCase().includes(q));
   if(s==="low")list.sort((a,b)=>a.price-b.price);
